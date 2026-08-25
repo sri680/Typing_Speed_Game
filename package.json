@@ -1,0 +1,17 @@
+{
+  "name": "typing-speed-game",
+  "private": true,
+  "version": "1.0.0",
+  "scripts": {
+    "dev": "concurrently \"cd backend && bun run dev\" \"cd frontend && npm run dev\"",
+    "build": "npm --prefix frontend run build",
+    "test": "cd backend && bun test",
+    "db:up": "docker compose up -d postgres",
+    "db:down": "docker compose down",
+    "db:migrate": "cd backend && bunx prisma migrate dev",
+    "db:generate": "cd backend && bunx prisma generate"
+  },
+  "devDependencies": {
+    "concurrently": "^9.2.1"
+  }
+}
