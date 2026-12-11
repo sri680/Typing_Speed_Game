@@ -7,7 +7,7 @@ on:
 jobs:
   backend-test:
     name: Backend tests
-    runs-on: [fluidgrids-hosted, linux]
+    runs-on: [self-hosted, linux, x64]
     container: oven/bun:1
     timeout-minutes: 20
     services:
@@ -44,7 +44,7 @@ jobs:
 
   frontend-build:
     name: Frontend build
-    runs-on: [fluidgrids-hosted, linux]
+    runs-on: [self-hosted, linux, x64]
     container: node:22
     timeout-minutes: 15
     steps:
