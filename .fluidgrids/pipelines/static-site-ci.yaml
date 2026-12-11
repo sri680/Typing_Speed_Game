@@ -1,0 +1,64 @@
+name: Static Site CI
+on:
+  push:
+    branches: ['qa/**']
+    paths:
+      - 'qa-static-site/**'
+      - '.fluidgrids/pipelines/static-site-ci.yaml'
+  workflow_dispatch:
+
+jobs:
+  build-test:
+    name: Build and test
+    runs-on: [self-hosted, linux, x64]
+    container: node:22
+    timeout-minutes: 10
+    steps:
+      - uses: actions/checkout@v4
+      - name: Toolchain versions
+        run: node --version && npm --version
+      - name: Build static site
+        working-directory: qa-static-site
+        run: npm run build
+      - name: Run automated tests
+        working-directory: qa-static-site
+        run: npm test
+      - name: Upload build artifact
+        uses: actions/upload-artifact@v4
+        with:
+          name: site-dist
+          path: qa-static-site/dist/
+          retention-days: 7
+          if-no-files-found: error
+
+  preview-verify:
+    name: Preview and verify
+    needs: build-test
+    runs-on: [self-hosted, linux, x64]
+    container: node:22
+    timeout-minutes: 10
+    steps:
+      - uses: actions/checkout@v4
+      - name: Download build artifact
+        uses: actions/download-artifact@v4
+        with:
+          name: site-dist
+          path: qa-static-site/dist
+      - name: Verify artifact contents against build-info.json
+        working-directory: qa-static-site
+        run: |
+          ls -l dist
+          node -e "
+            const fs=require('fs'),c=require('crypto');
+            const i=JSON.parse(fs.readFileSync('dist/build-info.json','utf8'));
+            for (const [n,h] of Object.entries(i.files)) {
+              const got=c.createHash('sha256').update(fs.readFileSync('dist/'+n)).digest('hex');
+              if (got!==h) { console.error('hash mismatch: '+n); process.exit(1); }
+              console.log('ok '+n+' '+h.slice(0,12));
+            }
+            if (i.commit!==process.env.GITHUB_SHA) { console.error('commit mismatch '+i.commit); process.exit(1); }
+            console.log('artifact commit '+i.commit);
+          "
+      - name: Serve preview and verify over HTTP
+        working-directory: qa-static-site
+        run: node scripts/smoke.js dist

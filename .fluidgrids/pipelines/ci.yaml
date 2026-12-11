@@ -2,6 +2,9 @@ name: CI
 on:
   push:
     branches: ['qa/**']
+    paths-ignore:
+      - 'qa-static-site/**'
+      - '.fluidgrids/pipelines/**'
   workflow_dispatch:
 
 jobs:
