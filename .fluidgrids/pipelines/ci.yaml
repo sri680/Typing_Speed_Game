@@ -1,0 +1,57 @@
+name: CI
+on:
+  push:
+    branches: ['qa/**']
+  workflow_dispatch:
+
+jobs:
+  backend-test:
+    name: Backend tests
+    runs-on: [fluidgrids-hosted, linux]
+    container: oven/bun:1
+    timeout-minutes: 20
+    services:
+      postgres:
+        image: postgres:16-alpine
+        env:
+          POSTGRES_USER: postgres
+          POSTGRES_PASSWORD: ci-test-only
+          POSTGRES_DB: typing_game
+        options: >-
+          --health-cmd "pg_isready -U postgres -d typing_game"
+          --health-interval 2s
+          --health-timeout 5s
+          --health-retries 30
+    env:
+      DATABASE_URL: postgresql://postgres:ci-test-only@postgres:5432/typing_game?schema=public
+      JWT_SECRET: ci-only-throwaway-secret-0123456789abcdef
+    steps:
+      - uses: actions/checkout@v4
+      - name: Install OpenSSL for Prisma
+        run: apt-get update && apt-get install -y --no-install-recommends openssl ca-certificates
+      - name: Install dependencies
+        working-directory: backend
+        run: bun install --frozen-lockfile
+      - name: Generate Prisma client
+        working-directory: backend
+        run: bunx prisma generate
+      - name: Apply migrations
+        working-directory: backend
+        run: bunx prisma migrate deploy
+      - name: Run tests
+        working-directory: backend
+        run: bun test
+
+  frontend-build:
+    name: Frontend build
+    runs-on: [fluidgrids-hosted, linux]
+    container: node:22
+    timeout-minutes: 15
+    steps:
+      - uses: actions/checkout@v4
+      - name: Install dependencies
+        working-directory: frontend
+        run: npm ci
+      - name: Type-check and build
+        working-directory: frontend
+        run: npm run build
