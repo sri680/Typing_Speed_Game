@@ -1,0 +1,15 @@
+name: CI
+
+on:
+  push:
+    branches: [main]
+  pull_request:
+
+jobs:
+  test:
+    runs-on: [fluidgrids-hosted, linux, x64]
+    container: node:24
+    steps:
+      - uses: actions/checkout@v4
+      - run: npm ci
+      - run: npm test
