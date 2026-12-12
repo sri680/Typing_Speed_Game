@@ -1,0 +1,11 @@
+name: Hosted Runner Check
+on: workflow_dispatch
+
+jobs:
+  hello:
+    name: Hosted hello
+    runs-on: [fluidgrids-hosted, linux]
+    timeout-minutes: 5
+    steps:
+      - name: Say hello
+        run: echo "hosted runner ok" && uname -a
