@@ -1,0 +1,4 @@
+body { font-family: system-ui, sans-serif; margin: 0; background: #f5f7fa; color: #1a2433; }
+main { max-width: 36rem; margin: 4rem auto; padding: 0 1rem; text-align: center; }
+button { font-size: 1rem; padding: 0.6rem 1.2rem; border: 0; border-radius: 0.4rem; background: #2457d6; color: #fff; cursor: pointer; }
+button:hover { background: #1b43a8; }
